@@ -14,7 +14,7 @@ BASE_URL = "https://openlibrary.org"
 # instead of storing personal information in the source code.
 CONTACT_EMAIL = os.getenv("OPEN_LIBRARY_CONTACT_EMAIL", "").strip()
 
-USER_AGENT = "BooksMCP/0.2.0"
+USER_AGENT = "BooksMCP/1.0.0"
 
 if CONTACT_EMAIL:
     USER_AGENT += f" ({CONTACT_EMAIL})"
