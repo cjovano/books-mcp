@@ -28,6 +28,17 @@ The server allows an MCP-compatible AI assistant to search for books, retrieve d
 - Return structured data to AI clients.
 - Run locally without an API key.
 
+## Demo
+
+### MCP Inspector
+
+![MCP Inspector Demo](docs/images/inspector-demo.png)
+
+### Claude Desktop
+
+![Claude Desktop Demo](docs/images/claude-demo.png)
+
+
 ## Architecture
 
 ```mermaid
