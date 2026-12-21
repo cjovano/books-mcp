@@ -1,7 +1,7 @@
 [project]
 name = "books-mcp"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "An MCP server for book discovery and personalized reading recommendations powered by Open Library."
 readme = "README.md"
 authors = [
     { name = "Cece Jovanovska", email = "18518152+cjovano@users.noreply.github.com" }
