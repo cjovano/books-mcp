@@ -1,18 +1,42 @@
+"""Book Discovery MCP Server powered by Open Library.
+
+This educational server demonstrates MCP tools, reusable
+prompts, asynchronous API integration and structured output.
+"""
+
 import re
+
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from api_client import make_request
 
+# --- MCP Server Initialization ---
+
 mcp = MCPServer("books-mcp")
+
+
+# --- MCP Tools ---
+# Tools allow AI clients to execute functions and retrieve data.
+
 
 @mcp.tool()
 async def search_books(
     query: str,
     limit: int = 5,
 ) -> list[dict]:
-    """Search Open Library for books by title, author or subject."""
+    """Search Open Library for books by title, author or subject.
 
+    Args:
+        query: Book title, author name or search expression.
+        limit: Maximum number of results, between 1 and 20.
+
+    Returns:
+        Matching books with work IDs, titles, authors
+        and publication years.
+    """
+
+    # Validate input before making an external API request.
     if not query.strip():
         raise ToolError("Search query cannot be empty.")
 
@@ -23,7 +47,7 @@ async def search_books(
         data = await make_request(
             "/search.json",
             params={
-                "q": query,
+                "q": query.strip(),
                 "limit": limit,
                 "fields": "key,title,author_name,first_publish_year",
             },
@@ -31,34 +55,48 @@ async def search_books(
     except Exception as e:
         raise ToolError("Unable to search Open Library.") from e
 
+    # Transform the raw API response into a smaller,
+    # structured result containing only useful fields.
     books = []
 
     for book in data.get("docs", []):
-        books.append({
-            "work_id": book.get("key", "").split("/")[-1],
-            "title": book.get("title", "Unknown"),
-            "authors": book.get("author_name", []),
-            "published": book.get("first_publish_year"),
-        })
+        books.append(
+            {
+                "work_id": book.get("key", "").split("/")[-1],
+                "title": book.get("title", "Unknown"),
+                "authors": book.get("author_name", []),
+                "published": book.get("first_publish_year"),
+            }
+        )
 
     return books
 
+
 @mcp.tool()
 async def get_book_details(work_id: str) -> dict:
-    """Retrieve detailed information about an Open Library book."""
+    """Retrieve detailed information about an Open Library book.
 
+    Args:
+        work_id: Open Library work identifier returned
+            by the search_books tool.
+
+    Returns:
+        Book title, description, subjects and catalogue URL.
+    """
+
+    # Accept both a work ID and an Open Library work path.
     work_id = work_id.strip().removeprefix("/works/")
 
     if not re.fullmatch(r"OL\d+W", work_id):
         raise ToolError("Invalid Open Library work ID.")
 
     try:
-        data = await make_request(
-            f"/works/{work_id}.json"
-        )
+        data = await make_request(f"/works/{work_id}.json")
     except Exception as e:
         raise ToolError("Unable to retrieve book details.") from e
 
+    # Open Library descriptions may be strings or objects.
+    # Normalize both formats into a single string.
     description = data.get("description", "Not available")
 
     if isinstance(description, dict):
@@ -72,13 +110,19 @@ async def get_book_details(work_id: str) -> dict:
         "url": f"https://openlibrary.org/works/{work_id}",
     }
 
+
+# --- MCP Prompts ---
+# Prompts provide reusable instructions to the AI client.
+# They do not execute API requests themselves.
+
+
 @mcp.prompt()
 def create_reading_list(
     genre: str,
     number_of_books: int = 5,
     preferences: str = "No specific preferences",
 ) -> str:
-    """Create a personalized reading list."""
+    """Create a personalized, spoiler-free reading list."""
 
     return f"""
     Create a personalized reading list based on:
@@ -101,6 +145,7 @@ def create_reading_list(
     Do not invent book information.
     Clearly indicate any missing information.
     """
+
 
 @mcp.prompt()
 def compare_books(book1: str, book2: str) -> str:
@@ -132,6 +177,9 @@ def compare_books(book1: str, book2: str) -> str:
     """
 
 
+# --- Server Entry Point ---
 
 if __name__ == "__main__":
+    # stdio allows local MCP clients, such as Claude Desktop,
+    # to communicate with the server.
     mcp.run(transport="stdio")
