@@ -32,11 +32,11 @@ The server allows an MCP-compatible AI assistant to search for books, retrieve d
 
 ### MCP Inspector
 
-![MCP Inspector Demo](docs/images/inspector-demo.png)
+![MCP Inspector Demo](docs/images/mcp-inspector.png)
 
 ### Claude Desktop
 
-![Claude Desktop Demo](docs/images/claude-demo.png)
+![Claude Desktop Demo](docs/images/claude-mcp.png)
 
 
 ## Architecture
