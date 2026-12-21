@@ -1,0 +1,20 @@
+[project]
+name = "books-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Cece Jovanovska", email = "18518152+cjovano@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx2>=2.18.1",
+    "mcp[cli]>=2.4.0",
+]
+
+[project.scripts]
+books-mcp = "books_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
